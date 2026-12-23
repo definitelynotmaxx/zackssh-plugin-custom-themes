@@ -1,9 +1,13 @@
-//! The ZackSSH WebAssembly ABI, sidebar editor and persistence.
+//! The ZackSSH WebAssembly ABI, Theme Editor tab and persistence.
 //!
 //! Compiled only for `wasm32-unknown-unknown`. All UI is drawn through the
 //! documented display-list primitives (`host_label`, `host_button`,
 //! `host_text_input`, `host_checkbox`, `host_horizontal_begin/end`).
 //! Persistence uses only `storage:plugin`; export uses only `clipboard:write`.
+//!
+//! Hosts that support plugin Settings tabs call `render_settings_panel` and
+//! place the editor in its own "Theme Editor" tab, hiding the sidebar.
+//! `render_sidebar_panel` remains as a compatibility fallback for older hosts.
 //!
 //! Frame model reminder: host functions append to a display list, button
 //! clicks arrive one frame later, and text-input values are always re-read.
@@ -171,6 +175,9 @@ const CSS_CAP: usize = 4096;
 const PENDING_NONE: u8 = 0;
 const PENDING_COPY_TOML: u8 = 1;
 const PENDING_COPY_CSS: u8 = 2;
+
+const SETTINGS_TAB_LABEL: &[u8] = b"Theme Editor";
+static mut SETTINGS_TAB_LABEL_BUF: [u8; 4 + 12] = [0; 4 + 12];
 
 static mut THEME: Theme = Theme::blank();
 static mut INITIALIZED: bool = false;
@@ -513,11 +520,40 @@ fn run_pending_action(theme: &Theme, action: u8) {
     }
 }
 
-// -- Sidebar panel -----------------------------------------------------------
+// -- Editor panel ------------------------------------------------------------
 
-/// Called every frame to draw the Custom Themes sidebar panel.
+/// Caption for the plugin's Settings tab, as a length-prefixed string.
+#[unsafe(no_mangle)]
+pub extern "C" fn settings_tab_label() -> i32 {
+    // SAFETY: single-threaded wasm; the buffer has room for the length prefix
+    // and the 12-byte label, and the host copies the result before the next
+    // hook call.
+    unsafe {
+        let buf = core::ptr::addr_of_mut!(SETTINGS_TAB_LABEL_BUF) as *mut u8;
+        let len = SETTINGS_TAB_LABEL.len() as u32;
+        core::ptr::copy_nonoverlapping(len.to_le_bytes().as_ptr(), buf, 4);
+        core::ptr::copy_nonoverlapping(
+            SETTINGS_TAB_LABEL.as_ptr(),
+            buf.add(4),
+            SETTINGS_TAB_LABEL.len(),
+        );
+        buf as i32
+    }
+}
+
+/// Called every frame while the Settings Theme Editor tab is visible.
+#[unsafe(no_mangle)]
+pub extern "C" fn render_settings_panel() {
+    render_editor_panel();
+}
+
+/// Legacy hook for hosts without plugin Settings-tab support.
 #[unsafe(no_mangle)]
 pub extern "C" fn render_sidebar_panel() {
+    render_editor_panel();
+}
+
+fn render_editor_panel() {
     reset_arena();
     ensure_initialized();
     *pending_action() = PENDING_NONE;

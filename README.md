@@ -2,9 +2,12 @@
 
 A visual theme designer for [ZackSSH](https://github.com/definitelynotmaxx/ZackSSH).
 
-Custom Themes adds a sidebar panel where you can edit all 30 colors of a ZackSSH
-theme, start from a preset, or paste CSS custom properties (`--zack-*`) and
-export a ready-to-use `theme.toml` or `:root { … }` CSS to the clipboard.
+Custom Themes adds its own **Theme Editor** tab to ZackSSH's **Settings** dialog,
+where you can edit all 30 colors of a ZackSSH theme, start from a preset, or
+paste CSS custom properties (`--zack-*`) and export a ready-to-use `theme.toml`
+or `:root { … }` CSS to the clipboard. Plugins that provide a Settings tab are
+not drawn in the sidebar; on hosts without plugin Settings-tab support the
+plugin falls back to a sidebar panel.
 
 > **Important limitation:** ZackSSH does not load CSS as a theme and plugins
 > cannot change the running app's styles or apply a theme directly. This plugin
@@ -54,7 +57,7 @@ granted = ["clipboard:write", "storage:plugin"]
 [plugin.manifest]
 id = "com.definitelynotmaxx.custom-themes"
 name = "Custom Themes"
-version = "1.0.0"
+version = "1.1.0"
 author = "definitelynotmaxx"
 description = "Design ZackSSH themes visually: edit colors, paste CSS variables, and export a ready-to-use theme.toml or CSS."
 min_host_version = "0.16.0"
@@ -71,12 +74,13 @@ pinned sideload, set it to the SHA-256 of the `plugin.wasm` file.
 `<config>` is `%APPDATA%\zackssh` on Windows, `~/.config/zackssh` on Linux, and
 `~/Library/Application Support/zackssh` on macOS.
 
-## Using the panel
+## Using the Theme Editor
 
-1. Pick a starting point with a preset button, or keep the starter theme.
-2. Expand **Core colors**, **ANSI palette (16)**, and **UI chrome (10)** to edit
+1. Open **Settings** and choose the **Theme Editor** tab.
+2. Pick a starting point with a preset button, or keep the starter theme.
+3. Expand **Core colors**, **ANSI palette (16)**, and **UI chrome (10)** to edit
    colors. Each field accepts `#rgb` or `#rrggbb`.
-3. Expand **CSS editor & name** to change the theme name, the theme id (used as
+4. Expand **CSS editor & name** to change the theme name, the theme id (used as
    the `.toml` file stem), or to work with CSS variables directly.
    - **Apply CSS** merges the declarations in the field into the theme. Valid
      entries update; invalid entries are skipped and reported in the status
@@ -86,7 +90,7 @@ pinned sideload, set it to the SHA-256 of the `plugin.wasm` file.
    - When the CSS field is in sync with the colors, editing a color field, the
      name, or the id updates the CSS field automatically. If you have typed a
      draft, it is left alone until you apply or sync it.
-4. Click **Copy theme.toml** and save the clipboard contents as:
+5. Click **Copy theme.toml** and save the clipboard contents as:
 
    ```text
    <config>/themes/<theme-id>.toml
@@ -100,11 +104,12 @@ pinned sideload, set it to the SHA-256 of the `plugin.wasm` file.
 
    Then open **Settings → General → Theme** and select the theme (restart
    ZackSSH first if it is not listed yet).
-5. **Copy CSS** copies the pretty-printed `:root` block instead, if you want to
+6. **Copy CSS** copies the pretty-printed `:root` block instead, if you want to
    keep or share the theme as CSS variables.
 
-The suggested save path is shown near the bottom of the panel and in the copied
-TOML header.
+The suggested save path is shown near the bottom of the editor and in the
+copied TOML header. Your work is auto-saved immediately; closing Settings with
+**Cancel** only discards changes to ZackSSH's other settings.
 
 ## CSS variable reference
 
@@ -197,15 +202,15 @@ CSS, restart persistence, corrupt-storage recovery, and TOML export.
 Releases follow the ZackSSH plugin guide:
 
 1. Keep `version` in `plugin.toml` and `Cargo.toml` in sync.
-2. Tag the commit `v<version>` (for example `v1.0.0`) and push the tag.
+2. Tag the commit `v<version>` (for example `v1.1.0`) and push the tag.
 3. The [`.github/workflows/release.yml`](.github/workflows/release.yml) workflow
    builds the release wasm, copies it to `plugin.wasm`, and attaches it to the
    GitHub release for that tag.
 4. Pin the SHA-256 of that exact release asset in the Plugin Store index entry.
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 ## License

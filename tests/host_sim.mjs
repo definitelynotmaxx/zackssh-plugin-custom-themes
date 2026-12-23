@@ -105,13 +105,28 @@ class HostSim {
     const imports = { host };
     this.instance = new WebAssembly.Instance(module, imports);
     const exports = this.instance.exports;
-    for (const name of ["memory", "host_alloc", "on_load", "render_sidebar_panel"]) {
+    for (const name of [
+      "memory",
+      "host_alloc",
+      "on_load",
+      "render_settings_panel",
+      "settings_tab_label",
+    ]) {
       assert.ok(name in exports, `plugin is missing required export '${name}'`);
     }
     assert.equal(typeof exports.memory, "object");
     assert.equal(typeof exports.host_alloc, "function");
     assert.equal(typeof exports.on_load, "function");
-    assert.equal(typeof exports.render_sidebar_panel, "function");
+    assert.equal(typeof exports.render_settings_panel, "function");
+    assert.equal(typeof exports.settings_tab_label, "function");
+
+    // The Settings tab caption is returned as a host-allocated result string.
+    const labelPtr = exports.settings_tab_label() | 0;
+    assert.ok(labelPtr > 0, "settings_tab_label returned a null pointer");
+    const labelBuffer = exports.memory.buffer;
+    const labelLength = new DataView(labelBuffer).getUint32(labelPtr >>> 0, true);
+    const label = Buffer.from(labelBuffer, (labelPtr >>> 0) + 4, labelLength).toString("utf8");
+    assert.equal(label, "Theme Editor");
   }
 
   onLoad() {
@@ -123,7 +138,9 @@ class HostSim {
     this.pendingClicks = new Map();
     this.commands = [];
     this.frameClipboard = [];
-    this.instance.exports.render_sidebar_panel();
+    // Current hosts draw plugins that provide a Settings tab from
+    // render_settings_panel; the sidebar hook is only a fallback for old hosts.
+    this.instance.exports.render_settings_panel();
     assert.ok(this.commands.length > 0, "panel emitted no commands");
     assert.ok(
       this.commands.filter((c) => c.type === "hbegin").length ===
