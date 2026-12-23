@@ -1,0 +1,29 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Check tag matches manifest version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' plugin.toml | head -n 1)
+          if [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match plugin.toml version v$version" >&2
+            exit 1
+          fi
+      - run: cargo build --release --locked
+      - run: cp target/wasm32-unknown-unknown/release/zackssh_plugin_custom_themes.wasm plugin.wasm
+      - run: sha256sum plugin.wasm | tee plugin.wasm.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            plugin.wasm
+            plugin.wasm.sha256

@@ -1,0 +1,10 @@
+id = "com.definitelynotmaxx.custom-themes"
+name = "Custom Themes"
+version = "1.0.0"
+author = "definitelynotmaxx"
+description = "Design ZackSSH themes visually: edit colors, paste CSS variables, and export a ready-to-use theme.toml or CSS."
+min_host_version = "0.16.0"
+wasm_entry = "plugin.wasm"
+icon = "icon.png"
+capabilities = ["clipboard:write", "storage:plugin"]
+pricing = "free"

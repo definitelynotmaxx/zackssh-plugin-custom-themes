@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - run: cargo fmt --all -- --check
+      - run: cargo test --target x86_64-unknown-linux-gnu --locked
+      - run: cargo clippy --release --locked -- -D warnings
+      - run: cargo build --release --locked
+      - run: cp target/wasm32-unknown-unknown/release/zackssh_plugin_custom_themes.wasm plugin.wasm
+      - run: node tests/host_sim.mjs plugin.wasm

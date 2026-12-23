@@ -1,0 +1,19 @@
+[package]
+name = "zackssh-plugin-custom-themes"
+version = "1.0.0"
+edition = "2024"
+description = "A ZackSSH plugin for designing custom themes with CSS variables and a graphical editor."
+license = "MIT"
+repository = "https://github.com/definitelynotmaxx/zackssh-plugin-custom-themes"
+readme = "README.md"
+
+[lib]
+name = "zackssh_plugin_custom_themes"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
